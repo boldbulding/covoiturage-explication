@@ -490,6 +490,31 @@ if (!user || !(await bcrypt.compare(mdp, user.mot_de_passe))) {
       </div>
     </div>
 
+    <h3 class="reveal">Les mots du code, un par un</h3>
+    <div class="tablewrap reveal">
+      <table>
+        <thead><tr><th>Ce qu'on écrit</th><th>Ce que ça veut dire</th></tr></thead>
+        <tbody>
+          <tr><td><code>function sign(user) { ... }</code></td><td>Une fonction : un petit bloc de code qu'on appelle par son nom. Ici elle fabrique le jeton.</td></tr>
+          <tr><td><code>jwt.sign(...)</code></td><td>Crée le jeton signé. On y met l'id, le nom, l'email et le rôle de l'utilisateur.</td></tr>
+          <tr><td><code>SECRET</code></td><td>La clé secrète qui « signe » le jeton. Sans elle, impossible de le falsifier.</td></tr>
+          <tr><td><code>expiresIn: '12h'</code></td><td>Le jeton expire après 12 heures (il ne marche plus après).</td></tr>
+          <tr><td><code>function auth(req, res, next)</code></td><td>Un middleware : une fonction qui se place AVANT une route pour la protéger.</td></tr>
+          <tr><td><code>req.headers.authorization</code></td><td>L'en-tête où le navigateur envoie le jeton.</td></tr>
+          <tr><td><code>replace(/^Bearer\s+/i, '')</code></td><td>Enlève le mot « Bearer » pour garder seulement le jeton.</td></tr>
+          <tr><td><code>jwt.verify(token, SECRET)</code></td><td>Vérifie que le jeton est vrai et non modifié.</td></tr>
+          <tr><td><code>req.user</code></td><td>Les infos de l'utilisateur connecté, lues dans le jeton.</td></tr>
+          <tr><td><code>next()</code></td><td>« Tout est bon, laisse passer vers la route ».</td></tr>
+          <tr><td><code>res.status(401).json(...)</code></td><td>Répond « non autorisé » (code 401) avec un message d'erreur.</td></tr>
+          <tr><td><code>async / await</code></td><td>Pour attendre une opération lente (comme bcrypt) avant de continuer.</td></tr>
+          <tr><td><code>try { } catch (e) { }</code></td><td>Si une erreur arrive, on l'attrape au lieu de faire tout planter.</td></tr>
+          <tr><td><code>bcrypt.hash(mdp, 10)</code></td><td>Transforme le mot de passe en empreinte illisible. Le <code>10</code> est le nombre de « tours » (plus c'est grand, plus c'est sûr et lent).</td></tr>
+          <tr><td><code>bcrypt.compare(mdp, hash)</code></td><td>Compare le mot de passe tapé avec l'empreinte stockée. Renvoie vrai s'ils correspondent.</td></tr>
+          <tr><td><code>data.users.find(u =&gt; ...)</code></td><td>Cherche le premier utilisateur qui respecte la condition (ex : même email).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
     <div class="grid g2" style="margin-top:24px">
       <article class="card reveal">
         <span class="tag">sign()</span>
@@ -550,6 +575,31 @@ if (!user || !(await bcrypt.compare(mdp, user.mot_de_passe))) {
 
   return res.status(201).json({ trajet });
 });</code></pre>
+    </div>
+
+    <h3 class="reveal">Les mots du code, un par un</h3>
+    <div class="tablewrap reveal">
+      <table>
+        <thead><tr><th>Ce qu'on écrit</th><th>Ce que ça veut dire</th></tr></thead>
+        <tbody>
+          <tr><td><code>app.post('/api/trajets', ...)</code></td><td>Définit une route : quand le navigateur envoie un POST vers <code>/api/trajets</code>, cette fonction s'exécute.</td></tr>
+          <tr><td><code>auth</code></td><td>Le garde : il faut être connecté (jeton valide) pour passer.</td></tr>
+          <tr><td><code>req.body</code></td><td>Les données envoyées dans le corps de la requête (le formulaire).</td></tr>
+          <tr><td><code>req.body.depart</code></td><td>Le champ « départ » envoyé par le formulaire.</td></tr>
+          <tr><td><code>String(...)</code></td><td>Transforme la valeur en texte.</td></tr>
+          <tr><td><code>.trim()</code></td><td>Enlève les espaces au début et à la fin.</td></tr>
+          <tr><td><code>parseFloat(...)</code></td><td>Transforme un texte en nombre à virgule (ex : « 40 » → 40).</td></tr>
+          <tr><td><code>parseInt(..., 10)</code></td><td>Transforme un texte en nombre entier (ex : « 3 » → 3). Le <code>10</code> = base décimale.</td></tr>
+          <tr><td><code>res.status(400)</code></td><td>Répond « requête invalide » (400) quand un champ est faux ou manquant.</td></tr>
+          <tr><td><code>res.status(201)</code></td><td>Répond « créé avec succès » (201).</td></tr>
+          <tr><td><code>db.load()</code></td><td>Lit le fichier JSON pour récupérer les données actuelles.</td></tr>
+          <tr><td><code>db.nextId(data, 'trajet')</code></td><td>Génère un numéro unique pour ce nouveau trajet.</td></tr>
+          <tr><td><code>req.user.id</code></td><td>L'identité de celui qui est connecté (lue dans le jeton).</td></tr>
+          <tr><td><code>data.trajets.push(trajet)</code></td><td>Ajoute le nouveau trajet dans le tableau des trajets.</td></tr>
+          <tr><td><code>db.save(data)</code></td><td>Écrit les changements dans le fichier JSON.</td></tr>
+          <tr><td><code>res.json({ trajet })</code></td><td>Renvoie le trajet créé au navigateur.</td></tr>
+        </tbody>
+      </table>
     </div>
 
     <div class="steps reveal">
@@ -615,6 +665,9 @@ if (!user || !(await bcrypt.compare(mdp, user.mot_de_passe))) {
           <tr><td><code>.filter(t =&gt; …)</code></td><td>Garde seulement les trajets qui respectent la condition.</td></tr>
           <tr><td><code>.toLowerCase()</code></td><td>Compare sans se soucier des majuscules (« casa » = « Casa »).</td></tr>
           <tr><td><code>.includes(d)</code></td><td>Recherche partielle : « Cas » trouve « Casablanca ».</td></tr>
+          <tr><td><code>t =&gt; t.depart...</code></td><td>Une « fonction fléchée » : pour chaque trajet <code>t</code>, elle renvoie vrai ou faux (vrai = on le garde).</td></tr>
+          <tr><td><code>===</code></td><td>La comparaison stricte : vérifie que les deux valeurs sont exactement égales.</td></tr>
+          <tr><td><code>res.json({ trajets })</code></td><td>Renvoie la liste trouvée au navigateur.</td></tr>
         </tbody>
       </table>
     </div>
@@ -664,6 +717,27 @@ app.post('/api/reservations', auth, async (req, res) => {
 });</code></pre>
     </div>
 
+    <h3 class="reveal">Les mots du code, un par un</h3>
+    <div class="tablewrap reveal">
+      <table>
+        <thead><tr><th>Ce qu'on écrit</th><th>Ce que ça veut dire</th></tr></thead>
+        <tbody>
+          <tr><td><code>function placesRestantes(data, trajetId)</code></td><td>Une fonction qui calcule les places libres d'un trajet.</td></tr>
+          <tr><td><code>data.trajets.find(t =&gt; ...)</code></td><td>Cherche le trajet dont l'id correspond.</td></tr>
+          <tr><td><code>data.reservations.filter(...)</code></td><td>Garde seulement les réservations qui respectent la condition.</td></tr>
+          <tr><td><code>r.statut === 'acceptee'</code></td><td>Vérifie que le statut est exactement « acceptee » (comparaison stricte).</td></tr>
+          <tr><td><code>.length</code></td><td>Le nombre d'éléments du tableau (ici, le nombre de réservations acceptées).</td></tr>
+          <tr><td><code>trajet.places - acceptees</code></td><td>Places totales moins places déjà prises.</td></tr>
+          <tr><td><code>Math.max(0, ...)</code></td><td>Empêche d'afficher un nombre négatif (le minimum est 0).</td></tr>
+          <tr><td><code>req.body.message</code></td><td>Le message écrit par le passager.</td></tr>
+          <tr><td><code>req.body.trajet_id</code></td><td>Le numéro du trajet à réserver.</td></tr>
+          <tr><td><code>res.status(404)</code></td><td>Répond « introuvable » (404) si le trajet n'existe pas.</td></tr>
+          <tr><td><code>trajet.conducteur_id === req.user.id</code></td><td>Vérifie qu'on n'est pas le conducteur du trajet (on ne réserve pas son propre trajet).</td></tr>
+          <tr><td><code>statut: 'en_attente'</code></td><td>La demande démarre « en attente » de la réponse du conducteur.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
     <div class="sim reveal">
       <h3>Essaie toi-même</h3>
       <p>Change les nombres : tu verras exactement ce que calcule <code>placesRestantes()</code>.</p>
@@ -711,6 +785,24 @@ app.post('/api/reservations', auth, async (req, res) => {
   db.save(data);
   return res.json({ reservation });
 });</code></pre>
+    </div>
+
+    <h3 class="reveal">Les mots du code, un par un</h3>
+    <div class="tablewrap reveal">
+      <table>
+        <thead><tr><th>Ce qu'on écrit</th><th>Ce que ça veut dire</th></tr></thead>
+        <tbody>
+          <tr><td><code>app.put('/api/reservations/:id/accepter', ...)</code></td><td>Une route PUT : elle MODIFIE une réservation. <code>:id</code> est le numéro passé dans l'adresse.</td></tr>
+          <tr><td><code>req.params.id</code></td><td>Le numéro écrit dans l'adresse (ex : <code>/accepter/5</code> → 5).</td></tr>
+          <tr><td><code>parseInt(req.params.id, 10)</code></td><td>Transforme ce numéro en entier (il arrive sous forme de texte).</td></tr>
+          <tr><td><code>reservation.statut !== 'en_attente'</code></td><td>Vérifie que la demande n'a pas déjà été traitée.</td></tr>
+          <tr><td><code>res.status(403)</code></td><td>Répond « interdit » (403) si ce n'est pas ton trajet.</td></tr>
+          <tr><td><code>reservation.statut = 'acceptee'</code></td><td>Change le statut de la demande en « acceptée ».</td></tr>
+          <tr><td><code>db.save(data)</code></td><td>Écrit la modification dans le fichier JSON.</td></tr>
+          <tr><td><code>res.json({ reservation })</code></td><td>Renvoie la réservation mise à jour.</td></tr>
+          <tr><td><code>parseInt(req.body.note, 10)</code></td><td>Pour les notes : transforme la note en entier (de 1 à 5).</td></tr>
+        </tbody>
+      </table>
     </div>
 
     <div class="steps reveal">
@@ -845,6 +937,24 @@ function nextId(db, collection) {       // numéro unique (1, 2, 3…)
 }
 
 module.exports = { load, save, nextId, DATA_FILE };</code></pre>
+    </div>
+
+    <h3 class="reveal">Les mots de <code>db.js</code>, un par un</h3>
+    <div class="tablewrap reveal">
+      <table>
+        <thead><tr><th>Ce qu'on écrit</th><th>Ce que ça veut dire</th></tr></thead>
+        <tbody>
+          <tr><td><code>require('fs')</code></td><td>Charge le module « fs » (file system) qui sait lire et écrire des fichiers.</td></tr>
+          <tr><td><code>require('path')</code></td><td>Charge le module « path » qui construit des chemins de fichiers.</td></tr>
+          <tr><td><code>path.join(__dirname, 'data', 'db.json')</code></td><td>Construit le chemin du fichier où sont stockées les données.</td></tr>
+          <tr><td><code>fs.existsSync(DATA_FILE)</code></td><td>Vérifie si le fichier existe déjà.</td></tr>
+          <tr><td><code>JSON.parse(...)</code></td><td>Transforme un texte JSON en objet JavaScript.</td></tr>
+          <tr><td><code>JSON.stringify(db, null, 2)</code></td><td>Transforme un objet JavaScript en texte JSON (bien indenté).</td></tr>
+          <tr><td><code>fs.readFileSync(...)</code></td><td>Lit le contenu du fichier.</td></tr>
+          <tr><td><code>fs.writeFileSync(...)</code></td><td>Écrit dans le fichier.</td></tr>
+          <tr><td><code>module.exports = { ... }</code></td><td>Rend les fonctions utilisables depuis un autre fichier.</td></tr>
+        </tbody>
+      </table>
     </div>
 
     <h3 class="reveal">Les commandes pour tout lancer</h3>
