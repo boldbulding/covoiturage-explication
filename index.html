@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Covoiturage · Projet 8 · Explication</title>
+<style>
+  :root{
+    --bleu:#2563eb; --bleu-fonce:#1d4ed8; --encre:#1e293b; --gris:#64748b;
+    --fond:#f1f5f9; --carte:#ffffff; --bord:#e2e8f0; --vert:#16a34a; --ambre:#d97706;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:'Segoe UI',Arial,sans-serif;color:var(--encre);background:var(--fond);line-height:1.65}
+  a{color:var(--bleu);text-decoration:none}
+  .topbar{position:sticky;top:0;background:#0f172a;color:#fff;z-index:50;padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .topbar a{color:#cbd5e1;font-size:13px;padding:5px 9px;border-radius:8px;white-space:nowrap}
+  .topbar a:hover{background:#1e293b;color:#fff}
+  .topbar .logo{font-weight:700;color:#fff;margin-right:6px}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 16px 80px}
+  .hero{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border-radius:18px;padding:34px 28px;margin-bottom:28px}
+  .hero h1{margin:0 0 8px;font-size:30px}
+  .hero p{margin:0;opacity:.95}
+  .hero .pill{display:inline-block;background:rgba(255,255,255,.2);padding:4px 12px;border-radius:20px;font-size:13px;margin-top:14px}
+  section{margin-bottom:40px}
+  h2.sec{font-size:24px;border-left:5px solid var(--bleu);padding-left:12px;margin:0 0 16px}
+  h3{font-size:18px;margin:22px 0 10px;color:var(--bleu-fonce)}
+  .carte{background:var(--carte);border:1px solid var(--bord);border-radius:14px;padding:20px;margin-bottom:14px}
+  .carte h4{margin:0 0 6px;font-size:16px}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:12px;vertical-align:middle}
+  .tag.fichier{background:#e0e7ff;color:#3730a3}
+  .tag.membre{background:#dcfce7;color:#166534}
+  .code{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px 14px;font-family:Consolas,monospace;font-size:13px;overflow-x:auto;margin:10px 0}
+  .code .c{color:#64748b}
+  table{border-collapse:collapse;width:100%;margin:10px 0;background:#fff;border-radius:10px;overflow:hidden}
+  th,td{border:1px solid var(--bord);padding:8px 10px;text-align:left;font-size:14px}
+  th{background:#f8fafc}
+  .analogie{background:#fefce8;border-left:4px solid var(--ambre);padding:10px 12px;border-radius:8px;margin:8px 0;font-size:14px}
+  .important{background:#eff6ff;border-left:4px solid var(--bleu);padding:10px 12px;border-radius:8px;margin:8px 0;font-size:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+  details{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:600;color:var(--bleu-fonce)}
+  .quiz .q{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:16px;margin-bottom:12px}
+  .quiz button{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 12px;border:1px solid var(--bord);border-radius:8px;background:#f8fafc;cursor:pointer;font-size:14px}
+  .quiz button:hover{background:#eff6ff}
+  .quiz button.bon{background:#dcfce7;border-color:#86efac}
+  .quiz button.mauvais{background:#fee2e2;border-color:#fca5a5}
+  .feedback{font-size:13px;font-weight:600;margin-top:6px;min-height:18px}
+  .footer{text-align:center;color:var(--gris);font-size:13px;margin-top:40px}
+  .numero{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;background:var(--bleu);color:#fff;border-radius:50%;font-size:13px;font-weight:700;margin-right:8px}
+  @media print{.topbar{display:none}.carte,details{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <span class="logo">🚗 Covoiturage</span>
+  <a href="#accueil">Accueil</a>
+  <a href="#besoin">Besoin</a>
+  <a href="#schema">Schéma</a>
+  <a href="#mots">Mots</a>
+  <a href="#etape1">Étape 1 · db.js</a>
+  <a href="#etape2">Étape 2 · Auth</a>
+  <a href="#etape3">Étape 3 · Trajets</a>
+  <a href="#etape4">Étape 4 · Réservations</a>
+  <a href="#etape5">Étape 5 · Demandes</a>
+  <a href="#etape6">Étape 6 · Frontend</a>
+  <a href="#fiche">Fiche</a>
+  <a href="#questions">Q&amp;R</a>
+  <a href="#quiz">Quiz</a>
+</nav>
+
+<div class="wrap">
+
+  <!-- ============ ACCUEIL ============ -->
+  <section id="accueil">
+    <div class="hero">
+      <h1>Comprendre le projet Covoiturage</h1>
+      <p><em>sans rien connaître à Node.js ni à Express.</em></p>
+      <p style="margin-top:12px">Chaque fonction est expliquée <strong>toute seule</strong>, avec des mots de tous les jours. Un seul exemple concret : <strong>Ziad</strong> publie un trajet, <strong>Salma</strong> le réserve.</p>
+      <span class="pill">Node.js · Express · JWT · bcrypt · fichier JSON</span>
+      <span class="pill">👥 Ziad · Adam · Adam Hanafy · Salma</span>
+    </div>
+    <div class="grid2">
+      <div class="carte"><h4>5 fichiers</h4><p><code>server.js</code>, <code>db.js</code>, <code>public/index.html</code>, <code>public/style.css</code>, <code>public/app.js</code>.</p></div>
+      <div class="carte"><h4>1 idée</h4><p>Un conducteur propose un trajet → un passager réserve une place → le conducteur accepte ou refuse.</p></div>
+      <div class="carte"><h4>4 "cahiers" de données</h4><p>Utilisateurs, Trajets, Réservations, Notes.</p></div>
+      <div class="carte"><h4>2 sécurités</h4><p>Un jeton (JWT) pour se connecter, et bcrypt pour cacher les mots de passe.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ BESOIN ============ -->
+  <section id="besoin">
+    <h2 class="sec"><span class="numero">1</span>Ce qu'on doit faire</h2>
+    <h3>L'énoncé, en 3 idées simples</h3>
+    <div class="carte">
+      <p><strong>Idée 1 — Un conducteur propose un trajet.</strong> Il indique le départ, l'arrivée, la date, l'heure, le prix et le nombre de places. Exemple : Ziad propose Casablanca → Rabat, 3 places, 40 DH, à 8h.</p>
+    </div>
+    <div class="carte">
+      <p><strong>Idée 2 — Un passager réserve avec un message.</strong> Salma veut une place. Elle envoie une demande accompagnée d'un message (« Bonjour, je suis flexible »). Le conducteur lit le message puis décide.</p>
+    </div>
+    <div class="carte">
+      <p><strong>Idée 3 — Le conducteur gère les demandes.</strong> Il accepte (la place disparaît) ou refuse (la place reste libre). Après le trajet, chacun peut noter l'autre sur 5.</p>
+    </div>
+    <div class="important">💡 <strong>Les 4 cahiers.</strong> Imagine 4 cahiers : <strong>UTILISATEURS</strong> (une fiche par personne), <strong>TRAJETS</strong> (une fiche par trajet proposé), <strong>RÉSERVATIONS</strong> (une fiche par demande), <strong>NOTES</strong> (une fiche par évaluation). Chaque fiche porte le numéro de la personne concernée : c'est le lien entre les cahiers.</div>
+  </section>
+
+  <!-- ============ SCHEMA ============ -->
+  <section id="schema">
+    <h2 class="sec"><span class="numero">2</span>Le schéma des données</h2>
+    <p>Une <strong>table</strong> = un tableau à lignes et colonnes. Une ligne = une fiche. Une colonne = une information. Ici, chaque table est un simple tableau JSON.</p>
+    <h3>Table <code>users</code> (les comptes)</h3>
+    <table>
+      <tr><th>id</th><th>nom</th><th>email</th><th>mot_de_passe (hashé)</th><th>role</th></tr>
+      <tr><td>2</td><td>Ziad</td><td>ziad@…</td><td>$2a$10$…</td><td>user</td></tr>
+      <tr><td>4</td><td>Salma</td><td>salma@…</td><td>$2a$10$…</td><td>user</td></tr>
+      <tr><td>1</td><td>Administrateur</td><td>admin@…</td><td>$2a$10$…</td><td>admin</td></tr>
+    </table>
+    <h3>Table <code>trajets</code></h3>
+    <table>
+      <tr><th>id</th><th>conducteur_id</th><th>depart</th><th>arrivee</th><th>date</th><th>heure</th><th>prix</th><th>places</th></tr>
+      <tr><td>1</td><td>2 (Ziad)</td><td>Casablanca</td><td>Rabat</td><td>2026-12-30</td><td>08:00</td><td>40</td><td>3</td></tr>
+    </table>
+    <h3>Table <code>reservations</code></h3>
+    <table>
+      <tr><th>id</th><th>trajet_id</th><th>passager_id</th><th>message</th><th>statut</th></tr>
+      <tr><td>1</td><td>1</td><td>4 (Salma)</td><td>Bonjour, je suis flexible</td><td>acceptee</td></tr>
+    </table>
+    <div class="analogie">🧠 <strong>Le lien.</strong> Une réservation contient <code>trajet_id = 1</code> et <code>passager_id = 4</code>. Donc cette réservation relie Salma (4) au trajet de Ziad (1). C'est comme écrire « Salma » et « trajet n°1 » sur la même fiche.</div>
+  </section>
+
+  <!-- ============ MOTS ============ -->
+  <section id="mots">
+    <h2 class="sec"><span class="numero">3</span>Le dictionnaire</h2>
+    <p>Si tu comprends ces 9 mots, tu comprends tout le projet.</p>
+    <div class="grid2">
+      <div class="carte"><h4>Serveur</h4><p>Le programme qui tourne et répond aux demandes. Ici c'est <code>server.js</code>.</p></div>
+      <div class="carte"><h4>Route / endpoint</h4><p>Une adresse précise comme <code>/api/login</code>. Chaque adresse déclenche une fonction.</p></div>
+      <div class="carte"><h4>API REST</h4><p>Un serveur qui répond avec GET (lire), POST (créer), PUT (modifier), DELETE (supprimer).</p></div>
+      <div class="carte"><h4>JWT (jeton)</h4><p>Une « carte d'identité » chiffrée, donnée à la connexion, renvoyée à chaque requête.</p></div>
+      <div class="carte"><h4>bcrypt</h4><p>Transforme un mot de passe en empreinte illisible. On ne stocke jamais le mot de passe en clair.</p></div>
+      <div class="carte"><h4>Middleware</h4><p>Un garde placé sur une route. Il laisse passer ou bloque (ex : <code>auth</code>).</p></div>
+      <div class="carte"><h4>JSON</h4><p>Un format texte pour échanger des données. Notre base est un fichier JSON.</p></div>
+      <div class="carte"><h4>fetch</h4><p>La commande du navigateur pour appeler le serveur.</p></div>
+      <div class="carte"><h4>localStorage</h4><p>La mémoire du navigateur pour garder le jeton, même après fermeture.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ ETAPE 1 : db.js ============ -->
+  <section id="etape1">
+    <h2 class="sec"><span class="numero">4</span>Étape 1 · La base de données (<code>db.js</code>)</h2>
+    <p>Pour rester simple, pas de base de données compliquée : tout est dans un fichier <code>data/db.json</code>. Trois fonctions suffisent. <span class="tag fichier">fichier db.js</span> <span class="tag membre">commun</span></p>
+
+    <div class="carte">
+      <h4><code>load()</code> <span class="tag fichier">db.js</span></h4>
+      <p><strong>Ce qu'elle fait :</strong> elle lit le fichier <code>data/db.json</code> et renvoie tout son contenu sous forme d'objet JavaScript.</p>
+      <p><strong>Comment :</strong> si le fichier n'existe pas encore, elle le crée avec une structure vide (tableaux <code>users</code>, <code>trajets</code>, <code>reservations</code>, <code>ratings</code>). Sinon, elle lit le texte et le transforme avec <code>JSON.parse</code>.</p>
+      <div class="analogie">🧠 <strong>Analogie :</strong> c'est ouvrir le cahier. Si le cahier n'existe pas, on en achète un neuf vide.</div>
+      <div class="code">function load() {<br>&nbsp;&nbsp;if (!fs.existsSync(DATA_FILE)) { <span class="c">// pas de fichier</span><br>&nbsp;&nbsp;&nbsp;&nbsp;… on crée un objet vide …<br>&nbsp;&nbsp;&nbsp;&nbsp;return initial;<br>&nbsp;&nbsp;}<br>&nbsp;&nbsp;return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));<br>}</div>
+    </div>
+
+    <div class="carte">
+      <h4><code>save(db)</code> <span class="tag fichier">db.js</span></h4>
+      <p><strong>Ce qu'elle fait :</strong> elle écrit l'objet <code>db</code> dans le fichier <code>data/db.json</code>.</p>
+      <p><strong>Comment :</strong> elle transforme l'objet en texte avec <code>JSON.stringify(db, null, 2)</code> (le <code>2</code> rend le fichier lisible et indenté), puis l'écrit.</p>
+      <div class="analogie">🧠 <strong>Analogie :</strong> c'est refermer le cahier après avoir écrit dedans. Sans <code>save()</code>, tout serait perdu au redémarrage.</div>
+      <table>
+        <tr><th>Ce qu'on écrit</th><th>Ce que ça veut dire</th></tr>
+        <tr><td><code>JSON.stringify(db, null, 2)</code></td><td>Transforme l'objet en texte bien aligné (2 espaces).</td></tr>
+        <tr><td><code>fs.writeFileSync(DATA_FILE, …)</code></td><td>Écrit ce texte dans le fichier.</td></tr>
+      </table>
+    </div>
+
+    <div class="carte">
+      <h4><code>nextId(db, collection)</code> <span class="tag fichier">db.js</span></h4>
+      <p><strong>Ce qu'elle fait :</strong> elle fabrique un <strong>numéro unique</strong> pour chaque nouvelle fiche (1, 2, 3…).</p>
+      <p><strong>Comment :</strong> elle lit le compteur (<code>db.nextId.user</code>, <code>db.nextId.trajet</code>…), le renvoie, puis l'augmente de 1.</p>
+      <div class="analogie">🧠 <strong>Analogie :</strong> c'est le distributeur de tickets « prenez un numéro ». Chaque personne reçoit un numéro différent.</div>
+    </div>
+  </section>
+
+  <!-- ============ ETAPE 2 : AUTH ============ -->
+  <section id="etape2">
+    <h2 class="sec"><span class="numero">5</span>Étape 2 · Authentification &amp; sécurité <span class="tag membre">Ziad</span></h2>
+    <p>Cette partie répond à l'obligation du sujet : login/register avec <strong>JWT</strong> et mots de passe hachés avec <strong>bcrypt</strong>.</p>
+
+    <div class="carte">
+      <h4><code>publicUser(u)</code> <span class="tag fichier">server.js</span></h4>
+      <p><strong>Ce qu'elle fait :</strong> renvoie un utilisateur <strong>sans</strong> son mot de passe.</p>
+      <p><strong>Comment :</strong> elle crée un nouvel objet avec seulement <code>id</code>, <code>nom</code>, <code>email</code>, <code>role</code>.</p>
+      <div class="important">⚠️ <strong>Pourquoi :</strong> on ne doit <strong>jamais</strong> envoyer le mot de passe (même haché) au navigateur. Cette fonction est utilisée partout où on répond avec un utilisateur.</div>
+    </div>
+
+    <div class="carte">
+      <h4><code>sign(user)</code> <span class="tag fichier">server.js</span></h4>
+      <p><strong>Ce qu'elle fait :</strong> fabrique le <strong>jeton JWT</strong>.</p>
+      <p><strong>Comment :</strong> elle appelle <code>jwt.sign(...)</code> avec les infos de l'utilisateur, une clé secrète <code>SECRET</code>, et une durée de 12 heures.</p>
+      <table>
+        <tr><th>Ce qu'on écrit</th><th>Ce que ça veut dire</th></tr>
+        <tr><td><code>{ id, nom, email, role }</code></td><td>Les infos qu'on met dans le jeton.</td></tr>
+        <tr><td><code>SECRET</code></td><td>La clé secrète qui « signe » le jeton (personne ne peut le falsifier).</td></tr>
+        <tr><td><code>expiresIn: '12h'</code></td><td>Le jeton expire après 12 heures.</td></tr>
+      </table>
+      <div class="analogie">🧠 <strong>Analogie :</strong> c'est le badge d'entrée remis à la connexion. Il contient ton nom et ton rôle, et il a une date d'expiration.</div>
+    </div>
+
+    <div class="carte">
+      <h4><code>auth(req, res, next)</code> <span class="tag fichier">server.js</span></h4>
+      <p><strong>Ce qu'elle fait :</strong> c'est le <strong>garde de sécurité</strong>. Elle vérifie que la requête contient un jeton valide.</p>
+      <p><strong>Comment :</strong> elle lit l'en-tête <code>Authorization</code>, enlève le mot <code>Bearer</code>, puis vérifie le jeton avec <code>jwt.verify</code>. Si c'est bon, elle range les infos dans <code>req.user</code> et appelle <code>next()</code> (laisser passer). Sinon, elle répond <code>401</code>.</p>
+      <table>
+        <tr><th>Ce qu'on écrit</th><th>Ce que ça veut dire</th></tr>
+        <tr><td><code>req.headers.authorization</code></td><td>La ligne où le navigateur envoie le jeton.</td></tr>
+        <tr><td><code>replace(/^Bearer\s+/i, '')</code></td><td>Enlève le mot « Bearer » pour garder seulement le jeton.</td></tr>
+        <tr><td><code>jwt.verify(token, SECRET)</code></td><td>Vérifie que le jeton est vrai et non falsifié.</td></tr>
+        <tr><td><code>next()</code></td><td>Continue vers la route (laisser entrer).</td></tr>
+      </table>
+    </div>
+
+    <div class="carte">
+      <h4><code>adminOnly(req, res, next)</code> <span class="tag fichier">server.js</span></h4>
+      <p><strong>Ce qu'elle fait :</strong> n'autorise que le rôle <code>admin</code>.</p>
+      <p><strong>Comment :</strong> si <code>req.user.role</code> n'est pas <code>admin</code>, elle répond <code>403</code> (interdit). Sinon <code>next()</code>.</p>
+    </div>
+
+    <div class="carte">
+      <h4>Route <code>POST /api/register</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> crée un nouveau compte.</p>
+      <p><strong>Comment :</strong> elle valide (nom obligatoire, email valide, mot de passe ≥ 6 caractères), vérifie que l'email n'existe pas, hache le mot de passe avec <code>bcrypt.hash(mdp, 10)</code>, puis enregistre.</p>
+      <div class="important">🔐 <code>bcrypt.hash(mdp, 10)</code> = transforme le mot de passe en empreinte. Le <code>10</code> est le nombre de « tours » de hachage (plus c'est grand, plus c'est lent et sûr).</div>
+    </div>
+
+    <div class="carte">
+      <h4>Route <code>POST /api/login</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> connecte un utilisateur existant.</p>
+      <p><strong>Comment :</strong> elle cherche l'utilisateur par email, puis compare le mot de passe saisi au hash avec <code>bcrypt.compare(...)</code>. Si ça correspond, elle renvoie un jeton. Sinon <code>401</code>.</p>
+      <div class="important">🔐 <code>bcrypt.compare(mdp, hash)</code> = vérifie si le mot de passe tapé correspond à l'empreinte stockée. On ne peut pas « décoder » le hash, on ne peut que comparer.</div>
+    </div>
+
+    <div class="carte">
+      <h4>Route <code>GET /api/me</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> renvoie l'utilisateur connecté.</p>
+      <p><strong>Comment :</strong> grâce au middleware <code>auth</code>, elle connaît <code>req.user.id</code>, puis cherche l'utilisateur en base.</p>
+    </div>
+
+    <div class="carte">
+      <h4>Route <code>GET /api/admin/stats</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> renvoie le nombre d'utilisateurs, de trajets et de réservations.</p>
+      <p><strong>Comment :</strong> elle compte la taille des tableaux (<code>data.users.length</code>, etc.).</p>
+    </div>
+
+    <div class="carte">
+      <h4>Route <code>GET /api/admin/users</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> renvoie la liste de tous les utilisateurs.</p>
+      <p><strong>Comment :</strong> elle transforme chaque utilisateur avec <code>publicUser</code> (pour cacher les mots de passe).</p>
+    </div>
+  </section>
+
+  <!-- ============ ETAPE 3 : TRAJETS ============ -->
+  <section id="etape3">
+    <h2 class="sec"><span class="numero">6</span>Étape 3 · Les trajets (conducteur) <span class="tag membre">Adam</span></h2>
+
+    <div class="carte">
+      <h4><code>publicTrajet(t, data)</code> <span class="tag fichier">server.js</span></h4>
+      <p><strong>Ce qu'elle fait :</strong> prépare un trajet pour l'affichage.</p>
+      <p><strong>Comment :</strong> elle ajoute le <strong>nom du conducteur</strong> (en le cherchant dans <code>data.users</code>) et calcule les <strong>places restantes</strong> = places totales − réservations acceptées.</p>
+      <div class="analogie">🧠 <strong>Analogie :</strong> c'est le présentoir du trajet : au lieu de montrer juste « id 2 », on montre « Ziad », avec « 2 places libres sur 3 ».</div>
+    </div>
+
+    <div class="carte">
+      <h4>Route <code>POST /api/trajets</code> (publier)</h4>
+      <p><strong>Ce qu'elle fait :</strong> crée un nouveau trajet.</p>
+      <p><strong>Comment :</strong> elle valide (départ, arrivée, date, heure obligatoires ; prix ≥ 0 ; places ≥ 1), puis enregistre le trajet avec <code>conducteur_id = req.user.id</code>.</p>
+      <div class="important">💡 <code>req.user.id</code> vient du jeton : c'est ainsi qu'on sait <strong>qui</strong> publie le trajet, sans le demander dans le formulaire.</div>
+    </div>
+
+    <div class="carte">
+      <h4>Route <code>GET /api/trajets</code> (rechercher / lister)</h4>
+      <p><strong>Ce qu'elle fait :</strong> renvoie les trajets, avec filtres facultatifs <code>depart</code>, <code>arrivee</code>, <code>date</code>.</p>
+      <p><strong>Comment :</strong> elle part de tous les trajets, puis applique les filtres un par un avec <code>filter</code>. La comparaison est <strong>insensible à la casse</strong> (<code>toLowerCase</code>) et utilise <code>includes</code> (recherche partielle). Enfin, elle trie du plus récent au plus ancien.</p>
+      <table>
+        <tr><th>Ce qu'on écrit</th><th>Ce que ça veut dire</th></tr>
+        <tr><td><code>data.trajets.slice()</code></td><td>Copie le tableau pour ne pas modifier l'original.</td></tr>
+        <tr><td><code>.filter(t =&gt; …)</code></td><td>Garde seulement les trajets qui respectent la condition.</td></tr>
+        <tr><td><code>.toLowerCase().includes(d)</code></td><td>Compare sans se soucier des majuscules, même partiellement.</td></tr>
+        <tr><td><code>.sort(…)</code></td><td>Classe du plus récent au plus ancien.</td></tr>
+      </table>
+    </div>
+
+    <div class="carte">
+      <h4>Route <code>GET /api/trajets/mes</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> renvoie uniquement les trajets publiés par l'utilisateur connecté.</p>
+      <p><strong>Comment :</strong> elle filtre avec <code>conducteur_id === req.user.id</code>.</p>
+      <div class="important">⚠️ <strong>Piège important :</strong> cette route est définie <strong>avant</strong> <code>/api/trajets/:id</code>, pour que le mot « mes » ne soit pas pris pour un numéro d'id.</div>
+    </div>
+
+    <div class="carte">
+      <h4>Route <code>GET /api/trajets/:id</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> renvoie le détail d'un seul trajet.</p>
+      <p><strong>Comment :</strong> elle cherche par id ; si introuvable → <code>404</code>.</p>
+    </div>
+
+    <div class="carte">
+      <h4>Route <code>PUT /api/trajets/:id</code> (modifier)</h4>
+      <p><strong>Ce qu'elle fait :</strong> modifie un trajet.</p>
+      <p><strong>Comment :</strong> elle vérifie d'abord que le trajet existe, puis que <code>conducteur_id === req.user.id</code> (seul le propriétaire peut modifier → sinon <code>403</code>). Ensuite elle met à jour les champs envoyés.</p>
+    </div>
+
+    <div class="carte">
+      <h4>Route <code>DELETE /api/trajets/:id</code> (supprimer)</h4>
+      <p><strong>Ce qu'elle fait :</strong> supprime un trajet.</p>
+      <p><strong>Comment :</strong> autorisé au conducteur propriétaire <strong>ou</strong> à l'admin. Elle supprime aussi les réservations liées à ce trajet (pour ne pas laisser des réservations « orphelines »).</p>
+    </div>
+  </section>
+
+  <!-- ============ ETAPE 4 : RESERVATIONS ============ -->
+  <section id="etape4">
+    <h2 class="sec"><span class="numero">7</span>Étape 4 · Recherche + réservations (passager) <span class="tag membre">Adam Hanafy</span></h2>
+
+    <div class="carte">
+      <h4><code>placesRestantes(data, trajetId)</code> <span class="tag fichier">server.js</span></h4>
+      <p><strong>Ce qu'elle fait :</strong> calcule le nombre de places encore libres sur un trajet.</p>
+      <p><strong>Comment :</strong> <code>places totales − nombre de réservations acceptées</code>.</p>
+      <div class="important">💡 On l'utilise à <strong>deux</strong> endroits : avant de réserver (passager) et avant d'accepter (conducteur), pour ne jamais dépasser la capacité de la voiture.</div>
+    </div>
+
+    <div class="carte">
+      <h4><code>publicReservation(r, data)</code> <span class="tag fichier">server.js</span></h4>
+      <p><strong>Ce qu'elle fait :</strong> prépare une réservation pour l'affichage.</p>
+      <p><strong>Comment :</strong> elle ajoute le trajet concerné, le nom du passager et le nom du conducteur.</p>
+    </div>
+
+    <div class="carte">
+      <h4>Route <code>POST /api/reservations</code> (réserver)</h4>
+      <p><strong>Ce qu'elle fait :</strong> envoie une demande de réservation, avec un <strong>message obligatoire</strong>.</p>
+      <p><strong>Comment :</strong> elle vérifie 4 choses dans l'ordre :</p>
+      <ol>
+        <li>le trajet existe ;</li>
+        <li>le passager n'est <strong>pas</strong> le conducteur du trajet ;</li>
+        <li>il n'a pas déjà réservé ce trajet ;</li>
+        <li>il reste au moins une place.</li>
+      </ol>
+      <p>Puis elle crée la réservation avec le statut <code>en_attente</code>.</p>
+    </div>
+
+    <div class="carte">
+      <h4>Route <code>GET /api/reservations/mes</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> renvoie les réservations du passager connecté.</p>
+      <p><strong>Comment :</strong> filtre sur <code>passager_id === req.user.id</code>. Sert de <strong>suivi</strong> et d'<strong>historique</strong>.</p>
+    </div>
+
+    <div class="carte">
+      <h4>Route <code>DELETE /api/reservations/:id</code> (annuler)</h4>
+      <p><strong>Ce qu'elle fait :</strong> annule une réservation du passager.</p>
+      <p><strong>Comment :</strong> vérifie que la réservation appartient au passager connecté, puis passe le statut à <code>annulee</code>. On ne peut annuler qu'une demande <code>en_attente</code> ou <code>acceptee</code>.</p>
+    </div>
+  </section>
+
+  <!-- ============ ETAPE 5 : DEMANDES ============ -->
+  <section id="etape5">
+    <h2 class="sec"><span class="numero">8</span>Étape 5 · Demandes + évaluations <span class="tag membre">Salma</span></h2>
+
+    <div class="carte">
+      <h4>Route <code>GET /api/reservations/demandes</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> renvoie toutes les demandes reçues sur <strong>mes</strong> trajets (côté conducteur).</p>
+      <p><strong>Comment :</strong> elle récupère les ids de mes trajets, puis filtre les réservations dont le <code>trajet_id</code> est dans cette liste.</p>
+    </div>
+
+    <div class="carte">
+      <h4>Route <code>PUT /api/reservations/:id/accepter</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> le conducteur <strong>accepte</strong> une demande.</p>
+      <p><strong>Comment :</strong> vérifie que la demande concerne bien son trajet, qu'elle est encore <code>en_attente</code>, et qu'il reste une place. Puis statut → <code>acceptee</code>.</p>
+    </div>
+
+    <div class="carte">
+      <h4>Route <code>PUT /api/reservations/:id/refuser</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> le conducteur <strong>refuse</strong> une demande.</p>
+      <p><strong>Comment :</strong> mêmes vérifications, puis statut → <code>refusee</code>.</p>
+    </div>
+
+    <div class="carte">
+      <h4>Route <code>POST /api/ratings</code> (noter)</h4>
+      <p><strong>Ce qu'elle fait :</strong> enregistre une note de 1 à 5 après un trajet.</p>
+      <p><strong>Comment :</strong> vérifie que la note est entre 1 et 5, et qu'il existe une réservation <code>acceptee</code> entre les deux personnes. Elle enregistre qui a noté (<code>donneur_id</code>) et qui est noté (<code>receveur_id</code>).</p>
+    </div>
+
+    <div class="carte">
+      <h4>Route <code>GET /api/ratings/trajet/:id</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> renvoie les notes laissées sur un trajet donné.</p>
+    </div>
+
+    <div class="carte">
+      <h4><code>seed()</code> <span class="tag fichier">server.js</span></h4>
+      <p><strong>Ce qu'elle fait :</strong> crée les comptes de démonstration (les 4 membres + un admin) et deux trajets d'exemple, la première fois que le serveur démarre.</p>
+      <p><strong>Comment :</strong> pour chaque compte, elle vérifie si l'email existe déjà ; sinon elle hache le mot de passe et l'ajoute. Elle n'ajoute les trajets que si le tableau est vide.</p>
+    </div>
+  </section>
+
+  <!-- ============ ETAPE 6 : FRONTEND ============ -->
+  <section id="etape6">
+    <h2 class="sec"><span class="numero">9</span>Étape 6 · L'interface (<code>public/app.js</code>) <span class="tag membre">Salma</span></h2>
+    <p>Le frontend est en JavaScript « vanilla » (sans framework). Chaque fonction parle au serveur avec <code>fetch</code>.</p>
+
+    <div class="carte">
+      <h4><code>api(url, method, body)</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> la fonction <strong>centrale</strong> qui envoie toutes les requêtes au serveur.</p>
+      <p><strong>Comment :</strong> elle ajoute automatiquement le jeton dans l'en-tête <code>Authorization: Bearer …</code>, convertit le corps en JSON, puis renvoie la réponse. Si le serveur renvoie une erreur, elle lève une exception avec le message.</p>
+      <div class="analogie">🧠 <strong>Analogie :</strong> c'est le facteur de l'application. Toutes les autres fonctions passent par lui pour envoyer une lettre au serveur.</div>
+    </div>
+
+    <div class="carte">
+      <h4><code>escapeHtml(s)</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> neutralise les caractères spéciaux (<code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code>…).</p>
+      <p><strong>Comment :</strong> elle remplace chaque caractère dangereux par sa version « sûre ».</p>
+      <div class="important">🛡️ <strong>Pourquoi :</strong> protège contre les failles XSS. Sans elle, un utilisateur pourrait injecter du code dans la page.</div>
+    </div>
+
+    <div class="carte">
+      <h4><code>afficherErreur(message)</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> affiche un message d'erreur dans l'écran de connexion.</p>
+    </div>
+
+    <div class="carte">
+      <h4><code>showAuthForm(mode)</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> bascule entre le formulaire « connexion » et « inscription ».</p>
+      <p><strong>Comment :</strong> elle affiche un formulaire et cache l'autre, et met en surbrillance le bon onglet.</p>
+    </div>
+
+    <div class="carte">
+      <h4><code>showTab(name)</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> affiche l'onglet demandé et charge ses données.</p>
+      <p><strong>Comment :</strong> elle cache tous les onglets, affiche celui demandé, puis appelle la bonne fonction de chargement (<code>chargerTrajets</code>, <code>chargerMesTrajets</code>…).</p>
+    </div>
+
+    <div class="carte">
+      <h4><code>register(e)</code> / <code>login(e)</code></h4>
+      <p><strong>Ce qu'elles font :</strong> appellent les routes d'authentification avec les valeurs des formulaires.</p>
+      <p><strong>Comment :</strong> elles empêchent l'envoi classique du formulaire (<code>e.preventDefault()</code>), puis appellent <code>api('/api/register'…)</code> ou <code>api('/api/login'…)</code>.</p>
+    </div>
+
+    <div class="carte">
+      <h4><code>connecter(data)</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> enregistre le jeton et l'utilisateur, puis affiche l'application.</p>
+      <p><strong>Comment :</strong> elle stocke le jeton dans <code>localStorage</code> (pour rester connecté même après fermeture du navigateur).</p>
+    </div>
+
+    <div class="carte">
+      <h4><code>logout()</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> déconnecte l'utilisateur.</p>
+      <p><strong>Comment :</strong> elle efface le jeton et l'utilisateur, puis ré-affiche l'écran de connexion.</p>
+    </div>
+
+    <div class="carte">
+      <h4><code>afficherApp()</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> décide quel écran afficher (connexion ou application).</p>
+      <p><strong>Comment :</strong> s'il n'y a pas de jeton → écran de connexion. Sinon → l'application, avec le nom et le rôle, et l'onglet Admin masqué pour les non-admins.</p>
+    </div>
+
+    <div class="carte">
+      <h4><code>chargerTrajets()</code> / <code>renderTrajets(liste)</code></h4>
+      <p><strong>Ce qu'elles font :</strong> <code>chargerTrajets</code> lit les filtres et appelle <code>GET /api/trajets</code> ; <code>renderTrajets</code> affiche les trajets sous forme de cartes.</p>
+      <p><strong>Comment :</strong> <code>renderTrajets</code> construit du HTML avec <code>.map(...)</code> puis l'injecte avec <code>innerHTML</code>.</p>
+    </div>
+
+    <div class="carte">
+      <h4><code>publierTrajet(e)</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> lit le formulaire « Publier » et appelle <code>POST /api/trajets</code>. Puis affiche « Mes trajets ».</p>
+    </div>
+
+    <div class="carte">
+      <h4><code>chargerMesTrajets()</code> / <code>supprimerTrajet(id)</code></h4>
+      <p><strong>Ce qu'elles font :</strong> affichent les trajets du conducteur et permettent de les supprimer (avec confirmation).</p>
+    </div>
+
+    <div class="carte">
+      <h4><code>reserver(trajetId)</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> demande le message à l'utilisateur (via <code>prompt</code>) puis appelle <code>POST /api/reservations</code>.</p>
+    </div>
+
+    <div class="carte">
+      <h4><code>chargerMesReservations()</code> / <code>annulerReservation(id)</code></h4>
+      <p><strong>Ce qu'elles font :</strong> affichent les réservations du passager (avec statut) et permettent d'annuler. Si une réservation est acceptée, on peut noter le conducteur.</p>
+    </div>
+
+    <div class="carte">
+      <h4><code>chargerDemandes()</code> / <code>accepterDemande(id)</code> / <code>refuserDemande(id)</code></h4>
+      <p><strong>Ce qu'elles font :</strong> affichent les demandes reçues par le conducteur et permettent d'accepter ou refuser. Si une demande est acceptée, on peut noter le passager.</p>
+    </div>
+
+    <div class="carte">
+      <h4><code>noter(trajetId, receveurId, cardId, depuisDemandes)</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> lit la note choisie dans le sélecteur et appelle <code>POST /api/ratings</code>.</p>
+      <p><strong>Comment :</strong> le paramètre <code>depuisDemandes</code> indique si on note le passager (depuis l'onglet demandes) ou le conducteur (depuis mes réservations).</p>
+    </div>
+
+    <div class="carte">
+      <h4><code>chargerAdmin()</code></h4>
+      <p><strong>Ce qu'elle fait :</strong> charge les statistiques et la liste des utilisateurs (réservé à l'admin).</p>
+    </div>
+  </section>
+
+  <!-- ============ FICHE ============ -->
+  <section id="fiche">
+    <h2 class="sec"><span class="numero">10</span>La fiche à recopier</h2>
+    <div class="carte"><h4>1 · La base (db.js)</h4><p><code>load()</code> lit le fichier JSON, <code>save()</code> l'écrit, <code>nextId()</code> donne un numéro unique.</p></div>
+    <div class="carte"><h4>2 · La sécurité</h4><p><code>sign()</code> crée le jeton, <code>auth()</code> le vérifie, <code>bcrypt.hash()</code> cache le mot de passe, <code>bcrypt.compare()</code> le vérifie.</p></div>
+    <div class="carte"><h4>3 · Le trajet</h4><p><code>POST /api/trajets</code> publie, <code>GET /api/trajets</code> cherche (filtres <code>depart/arrivee/date</code>), <code>publicTrajet</code> calcule les places restantes.</p></div>
+    <div class="carte"><h4>4 · La réservation</h4><p><code>POST /api/reservations</code> avec message, statut <code>en_attente</code> → <code>acceptee</code> / <code>refusee</code> / <code>annulee</code>.</p></div>
+    <div class="carte"><h4>5 · L'évaluation</h4><p><code>POST /api/ratings</code> note de 1 à 5, seulement après un trajet <code>acceptee</code>.</p></div>
+
+    <h3>Qui fait quoi</h3>
+    <table>
+      <tr><th>Membre</th><th>Partie</th><th>Fonctions clés</th></tr>
+      <tr><td><strong>Ziad</strong></td><td>Auth + admin</td><td><code>sign</code>, <code>auth</code>, <code>adminOnly</code>, register, login, me</td></tr>
+      <tr><td><strong>Adam</strong></td><td>Trajets</td><td><code>publicTrajet</code>, publier / lister / modifier / supprimer</td></tr>
+      <tr><td><strong>Adam Hanafy</strong></td><td>Réservations passager</td><td><code>placesRestantes</code>, réserver, mes réservations, annuler</td></tr>
+      <tr><td><strong>Salma</strong></td><td>Demandes + notes + interface</td><td>demandes, accepter, refuser, <code>noter</code>, <code>app.js</code></td></tr>
+    </table>
+
+    <h3>Les 3 pièges à éviter</h3>
+    <div class="important">⚠️ <code>/api/trajets/mes</code> doit être écrit <strong>avant</strong> <code>/api/trajets/:id</code>, sinon « mes » est pris pour un numéro.</div>
+    <div class="important">⚠️ On ne renvoie <strong>jamais</strong> le mot de passe au navigateur → toujours passer par <code>publicUser</code>.</div>
+    <div class="important">⚠️ Les places restantes se calculent à partir des réservations <code>acceptee</code> uniquement, pas des demandes en attente.</div>
+  </section>
+
+  <!-- ============ Q&R ============ -->
+  <section id="questions">
+    <h2 class="sec"><span class="numero">11</span>Questions fréquentes</h2>
+
+    <details><summary>Q1 · Quelle différence entre <code>load()</code> et <code>save()</code> ?</summary><p><code>load()</code> lit le fichier JSON et renvoie les données. <code>save()</code> écrit les données modifiées dans le fichier. On fait toujours : <code>load()</code> → modifier → <code>save()</code>.</p></details>
+
+    <details><summary>Q2 · Pourquoi un jeton JWT et pas juste l'email ?</summary><p>Un email peut être imité. Le jeton est signé avec une clé secrète : si quelqu'un le modifie, <code>jwt.verify</code> le détecte et refuse. C'est une preuve d'identité infalsifiable.</p></details>
+
+    <details><summary>Q3 · Pourquoi bcrypt et pas stocker le mot de passe en clair ?</summary><p>Si le fichier de données est volé, les mots de passe restent illisibles. bcrypt transforme le mot de passe en empreinte impossible à inverser.</p></details>
+
+    <details><summary>Q4 · Que veut dire <code>middleware</code> ?</summary><p>C'est une fonction qui se place « entre » la demande et la réponse. Elle peut laisser passer (<code>next()</code>) ou bloquer (renvoyer une erreur 401/403). <code>auth</code> et <code>adminOnly</code> sont des middlewares.</p></details>
+
+    <details><summary>Q5 · Pourquoi le message est-il obligatoire pour réserver ?</summary><p>C'est une exigence du sujet : « Demande de réservation accompagnée d'un message ». Le passager se présente au conducteur.</p></details>
+
+    <details><summary>Q6 · Comment lancer le projet ?</summary><p><code>npm install</code> puis <code>npm start</code>, et ouvrir <code>http://localhost:3000</code>.</p></details>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="quiz" class="quiz">
+    <h2 class="sec"><span class="numero">12</span>Teste-toi</h2>
+
+    <div class="q">
+      <p><strong>1 · Quelle fonction fabrique le jeton JWT ?</strong></p>
+      <button onclick="repondre(this, false)">load()</button>
+      <button onclick="repondre(this, true)">sign(user)</button>
+      <button onclick="repondre(this, false)">save()</button>
+      <p class="feedback" id="fb1"></p>
+    </div>
+
+    <div class="q">
+      <p><strong>2 · Que fait le middleware <code>auth</code> ?</strong></p>
+      <button onclick="repondre(this, true)">Il vérifie le jeton avant d'autoriser la route</button>
+      <button onclick="repondre(this, false)">Il hache les mots de passe</button>
+      <button onclick="repondre(this, false)">Il affiche la page</button>
+      <p class="feedback" id="fb2"></p>
+    </div>
+
+    <div class="q">
+      <p><strong>3 · Comment calcule-t-on les places restantes ?</strong></p>
+      <button onclick="repondre(this, false)">places + réservations</button>
+      <button onclick="repondre(this, false)">places × prix</button>
+      <button onclick="repondre(this, true)">places − réservations acceptées</button>
+      <p class="feedback" id="fb3"></p>
+    </div>
+
+    <div class="q">
+      <p><strong>4 · Pourquoi <code>publicUser</code> existe-t-elle ?</strong></p>
+      <button onclick="repondre(this, false)">Pour trier les utilisateurs</button>
+      <button onclick="repondre(this, true)">Pour renvoyer l'utilisateur sans son mot de passe</button>
+      <button onclick="repondre(this, false)">Pour créer un compte</button>
+      <p class="feedback" id="fb4"></p>
+    </div>
+  </section>
+
+  <div class="footer">Projet 8 · Covoiturage · Ziad, Adam, Adam Hanafy, Salma — explication simple et imprimable (Ctrl + P).</div>
+</div>
+
+<script>
+function repondre(btn, correct){
+  const q = btn.parentElement;
+  q.querySelectorAll('button').forEach(b => { b.classList.remove('bon','mauvais'); b.disabled = true; });
+  btn.classList.add(correct ? 'bon' : 'mauvais');
+  const fb = q.querySelector('.feedback');
+  fb.textContent = correct ? '✅ Bonne réponse !' : '❌ Pas tout à fait. Réessaie ou relis la fiche.';
+  fb.style.color = correct ? '#16a34a' : '#dc2626';
+}
+</script>
+</body>
+</html>
